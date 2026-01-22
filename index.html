@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eye Tracking Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+        #calibration {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 50px;
+            position: relative;
+            height: 80vh;
+        }
+        .dot {
+            width: 30px;
+            height: 30px;
+            background-color: red;
+            border-radius: 50%;
+            cursor: pointer;
+            position: absolute;
+        }
+        #startButton {
+            margin-top: 30px;
+            padding: 10px 20px;
+            font-size: 18px;
+            display: none;
+        }
+        #tracker {
+            width: 20px;
+            height: 20px;
+            background-color: blue;
+            border-radius: 50%;
+            position: absolute;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Eye Tracking Demo</h1>
+    <p>Calibrazione: clicca tutti i punti rossi per iniziare il tracciamento.</p>
+
+    <div id="calibration">
+        <!-- Punti di calibrazione in percentuale -->
+        <div class="dot" data-x="10" data-y="10"></div>
+        <div class="dot" data-x="50" data-y="10"></div>
+        <div class="dot" data-x="90" data-y="10"></div>
+        <div class="dot" data-x="10" data-y="50"></div>
+        <div class="dot" data-x="50" data-y="50"></div>
+        <div class="dot" data-x="90" data-y="50"></div>
+        <div class="dot" data-x="10" data-y="90"></div>
+        <div class="dot" data-x="50" data-y="90"></div>
+        <div class="dot" data-x="90" data-y="90"></div>
+    </div>
+
+    <button id="startButton">Avvia Tracciamento</button>
+    <div id="tracker"></div>
+
+    <!-- Libreria WebGazer -->
+    <script src="https://webgazer.cs.brown.edu/webgazer.js"></script>
+    <script>
+        const dots = document.querySelectorAll('.dot');
+        const startButton = document.getElementById('startButton');
+        let clickedDots = 0;
+
+        // Posiziona i punti e registra i click per la calibrazione
+        dots.forEach(dot => {
+            dot.style.left = dot.dataset.x + '%';
+            dot.style.top = dot.dataset.y + '%';
+
+            dot.addEventListener('click', () => {
+                clickedDots++;
+                dot.style.backgroundColor = 'green';
+
+                // Insegna a WebGazer che stiamo guardando questo punto
+                const x = window.innerWidth * (dot.dataset.x / 100);
+                const y = window.innerHeight * (dot.dataset.y / 100);
+                webgazer.recordScreenPosition(x, y, 'click');
+
+                if (clickedDots === dots.length) {
+                    startButton.style.display = 'inline-block';
+                }
+            });
+        });
+
+        startButton.addEventListener('click', () => {
+            document.getElementById('calibration').style.display = 'none';
+            startButton.style.display = 'none';
+            startEyeTracking();
+        });
+
+        function startEyeTracking() {
+            // Avvia il tracciamento WebGazer
+            webgazer.setGazeListener((data, elapsedTime) => {
+                if (!data) return;
+                const tracker = document.getElementById('tracker');
+                tracker.style.left = data.x + 'px';
+                tracker.style.top = data.y + 'px';
+            }).begin();
+
+            // Nascondi il video e i punti di WebGazer
+            webgazer.showVideo(false);
+            webgazer.showPredictionPoints(false);
+        }
+    </script>
+</body>
+</html>
